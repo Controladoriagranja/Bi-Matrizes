@@ -154,7 +154,7 @@
       <div class="mz-layout">
         <aside class="mz-filters" aria-label="Filtros dos indicadores"><div class="mz-filters-head"><h2>Filtros</h2></div><div class="mz-filter-fields" id="filterFields"></div></aside>
         <main class="mz-main ${pageId==='embrio'?'mz-embryo':''}">
-          <div class="mz-heading"><div><div class="mz-eyebrow">Matrizes e incubatório</div><h1>${page.title}</h1><p>${page.subtitle}</p></div><button id="refresh" class="mz-button">↻ Atualizar</button></div>
+          <div class="mz-heading"><div><div class="mz-eyebrow">Dashboard Matrizes</div><h1>${page.title}</h1><p>${page.subtitle}</p></div><button id="refresh" class="mz-button">↻ Atualizar</button></div>
           <div class="mz-status" role="status" aria-live="polite"><strong id="loadStatus">Aguardando consulta</strong><span id="recordCount">—</span></div>
           <div id="error" class="mz-notice mz-error hidden" role="alert"></div>
           <div id="notice" class="mz-notice hidden"></div>

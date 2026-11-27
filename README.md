@@ -1,4 +1,4 @@
-﻿# BI Matrizes e Incubatório
+# BI Matrizes e Incubatório
 
 Portal HTML/CSS/JavaScript com quatro telas baseadas na reunião semanal de Matrizes e Incubatório. Os sete prints de gráficos são organizados em seções dessas telas. Fonte, variáveis de cores, tema e menu lateral herdados do projeto irmão `bi-zootecnico`.
 
@@ -50,4 +50,4 @@ Capturas de QA ficam em `artifacts/qa/`, ignoradas pelo Git porque podem conter 
 
 Publicar a raiz do repositório, com `assets/` como pasta de recursos, conforme [README_DEPLOY.md](README_DEPLOY.md). A implementação desta etapa não foi publicada. Validar a sessão e as consultas completas no Worker real antes de considerar os números reconciliados em produção.
 
-Os arquivos antigos de detalhes, diagnóstico e fórmulas, `referencia-frontend-local/` e cópias antigas em `assets/` foram preservados como referência e não integram a navegação atual.
+Os resíduos de outros projetos, páginas antigas do Zootécnico e cópias duplicadas foram movidos para `../Bi-Matrizes-residuos-2026-11-27/`. A pasta de destino preserva a estrutura original e um manifesto SHA-256 para conferência e restauração. Os recursos compartilhados usados por Matrizes, inclusive `zootecnico-base.css`, permanecem neste repositório.

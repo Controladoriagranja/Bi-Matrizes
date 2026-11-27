@@ -8,6 +8,7 @@
 # Dados
 *.parquet
 *.csv
+*.csv.gz
 *.xlsx
 *.xls
 *.db
@@ -35,3 +36,4 @@ Thumbs.db
 
 # Capturas locais de verificação (podem conter exemplos internos)
 /artifacts/
+/robos/fabrica_racao/estado/

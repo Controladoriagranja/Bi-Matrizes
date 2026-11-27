@@ -19,6 +19,7 @@ for(const [id,page] of Object.entries(context.MatrizesPages)) {
   <link rel="stylesheet" href="assets/css/matrizes.css?v=20261106-fx">
   <link rel="stylesheet" href="assets/css/mobile-filters.css?v=20261028-painel-movel">
   <link rel="stylesheet" href="assets/css/indicator-formulas.css?v=20261106-fx">
+  <link rel="stylesheet" href="assets/css/dashboard-heading.css?v=20261127-compact">
 </head>
 <body class="matrizes-page" data-page="${id}">
   <div id="matrizesApp"></div>
@@ -41,7 +42,7 @@ for(const [id,page] of Object.entries(context.MatrizesPages)) {
   <script src="assets/js/matrizes-lot-list.js?v=20261106-duas-casas"></script>
   <script src="assets/js/matrizes-period-drill.js?v=20261023-busca-lotes"></script>
 ${id==='incubatorio'?'  <script src="assets/js/matrizes-egg-origin.js?v=20261023-ordenacao-br"></script>\n':''}  <script src="assets/js/mobile-filters.js?v=20261028-painel-movel"></script>
-  <script src="assets/js/matrizes-app.js?v=20261106-fx"></script>
+  <script src="assets/js/matrizes-app.js?v=20261127-cabecalho-compacto"></script>
 </body>
 </html>
 `,'utf8');
