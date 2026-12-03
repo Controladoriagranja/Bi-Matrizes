@@ -1,17 +1,43 @@
 # Custo Pintinho
 
-Tela `custo-pintinho.html`, no menu de Matrizes e Incubatório.
+Tela custo-pintinho.html, menu Matrizes e Incubatório. Os valores da tabela são textos, sem links nem abertura por clique.
 
-Fonte: Custo Incubatório, programa `wsc017d5` (relatório `wsc017r5`), menu 20321, módulo 20121. Empresa 2, sessão unidade 1, unidade do relatório 12, custo G e lista de gastos yes. O código do processo é obtido a cada disparo, nunca fixado.
+## Fontes preservadas
 
-Banco: `matrizes.custo_pintinho` (linhas oficiais), `matrizes.custo_pintinho_cargas` (auditoria), `matrizes.custo_pintinho_mensal` (uma linha por mês com os dados da tela).
+- Agrosys wsc017d5 / wsc017r5, empresa 2, unidade de relatório 12, Gerencial, Lista Gastos Sim. As células originais continuam em matrizes.custo_pintinho, inclusive zeros originais.
+- Fechamento consolidado do exemplo: Controladoria/Paulo/FechamentoCusto/Fechamento/05.CustoXIndicadorEconomico.xlsx, aba Custo Mensal. Entradas e fórmulas são guardadas em matrizes.custo_pintinho_fechamento. Os números exibidos do fechamento podem diferir da nova consulta do Agrosys.
+- A view matrizes.custo_pintinho_mensal reúne as duas bases, com campos linhas (originais) e fechamento (entradas, fórmulas e resultados).
+- API existente: /api/portal/matrizes/dados/custo_pintinho_mensal?tamanho=500. Sem credenciais no frontend.
 
-API de leitura existente: `/api/portal/matrizes/dados/custo_pintinho_mensal?tamanho=500`. Mesma autenticação e permissões de Matrizes. Não há credenciais no frontend.
+## Regra do exemplo
 
-O robô valida período, unidade, conclusão do HTML, saldo de ovos em processo, estoque inicial e entradas de pintos e custo unitário do total. Substitui atomicamente apenas o mês, empresa e unidade correspondentes. Falhas mantêm a última importação. Retomadas reutilizam o processo confirmado e o HTML baixado.
+As fórmulas de cada fechamento são reexecutadas em Decimal e conferidas com os resultados salvos no Excel antes de gravar. Os custos unitários das DOPs não usam divisão pelo número de pintos.
 
-O comparativo conserva as descrições e acrescenta os meses selecionados nas colunas. Quantidade, Valor e Valor Unit. são oficiais. Ausência é —, não zero. Custo Total Pintinho usa o Valor Unit. de CUSTO PINTOS VIAVEIS PRODUZIDOS. Eclosão calculada usa pintos viáveis / ovos transferidos × 100. Custo Taxa de Eclosão é o valor de ovos referente à eclosão / pintos viáveis menos o mesmo valor / quantidade de ovos referente à eclosão. A tela explica as fórmulas e abre todas as linhas de origem ao clicar no valor.
+DOP 315 = gasto / (ovos classificados Granja Salomé + estoque inicial ovos + ovos comprados).
 
-DOP: o valor do gasto consta no relatório. O Custo/Pinto dessas linhas não é informado na fonte e não foi inventado. Os custos atuais podem divergir da planilha de exemplo; nenhuma célula foi preenchida com números fixos da imagem.
+DOP 316 = gasto / (consumo de alimentos Matrizes + ovos comprados + ovos incubados).
 
-Automação: uma etapa na rodada diária de Matrizes. Reconsulta o mês anterior e o precedente, para manter o último fechamento disponível enquanto o mais recente aguarda fechamento. Apenas contas gerais 1–3; conta 4 permanece exclusiva do monitoramento. A periodicidade geral dos outros setores não foi alterada.
+DOP 317 = gasto / (gastos operacionais Matrizes + ovos incubados + ovos em processo).
+
+As fórmulas 316 e 317 do arquivo somam valores monetários e quantidades no denominador. Foram reproduzidas por solicitação do usuário para obter o mesmo resultado do exemplo; a tela explica essa particularidade. Não são apresentadas como gasto dividido pela quantidade de pintos.
+
+Custo médio ovo = valor de ovos incubados e em processo / quantidade de ovos incubados e em processo - custo unitário da DOP 315.
+
+Custo eclosão = valor dos ovos transferidos / pintos viáveis - valor dos ovos transferidos / quantidade de ovos transferidos.
+
+Custo total = custo médio ovo + três DOPs unitárias + custo eclosão.
+
+Variação usa as mesmas grandezas da planilha. Em estoque com quantidade zero, o custo de comparação é zero, conforme IFERROR original. Ausências reais não viram zero.
+
+## Rotina
+
+O robô custo_pintinho_banco.py, na pasta Matrizes/Custo Pintinho, integra a tarefa diária de Matrizes. Sincroniza o fechamento e consulta os dois últimos meses encerrados no calendário pelo Agrosys, usando apenas contas 1–3. Valida período, saldos e custo unitário antes de substituir o mês atomicamente. Falhas preservam a base anterior. A periodicidade geral dos demais setores não foi alterada.
+
+Quando uma célula de compras antiga vem zerada, o valor é recomposto apenas se os movimentos contábeis permitirem: total de ovos - estoque inicial - transferências - DOP classificação. A célula original é preservada e a regra registrada. Os valores recuperados de julho, agosto e setembro de 2026 conferem com o exemplo.
+
+## Conferência em julho–outubro de 2026
+
+DOP 315: 0,05 / 0,06 / 0,05 / 0,04.
+DOP 316: 0,03 / 0,02 / 0,03 / 0,03.
+DOP 317: 0,10 / 0,12 / 0,11 / 0,07.
+Custo Total Pintinho: 1,98 / 1,88 / 1,81 / 1,81.
