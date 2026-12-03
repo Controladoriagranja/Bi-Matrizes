@@ -2,6 +2,7 @@
 (() => {
   const current=document.body.dataset.page||'';
   const items=Object.entries(window.MatrizesPages).map(([id,page])=>({id,label:page.title,href:page.file}));
+  items.push({id:'custo-pintinho',label:'Custo Pintinho',href:'custo-pintinho.html'});
   const root=document.createElement('div');
   root.className='side-nav-root';
   root.innerHTML=`
