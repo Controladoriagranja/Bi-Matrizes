@@ -36,4 +36,14 @@ Thumbs.db
 
 # Capturas locais de verificação (podem conter exemplos internos)
 /artifacts/
+/outputs/formula-realizado-20261130/
+/outputs/robo-formula-realizado-20261130/
+/outputs/logistica-fretes-pendentes-20261201/
+/outputs/eficiencia-mistura-anderson-20261202/
+/outputs/paradas-producao-teste-20261202/
+/outputs/diario-estoque-robos-20261203/
+/outputs/estoque-online-corrigido-20261204/
 /robos/fabrica_racao/estado/
+
+# Robos locais: manter fora do repositorio do BI
+/robos/

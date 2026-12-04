@@ -3,7 +3,7 @@
   'use strict';
   function formatValue(value,unit='%',digits=2){
     if(value==null||!Number.isFinite(Number(value)))return '—';
-    return Number(value).toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(unit==='%'?'%':'');
+    return Number(value).toLocaleString('pt-BR',{minimumFractionDigits:(digits===3?2:digits),maximumFractionDigits:(digits===3?2:digits)})+(unit==='%'?'%':'');
   }
   function intersects(a,b,gap=6){return a.x<b.x+b.width+gap&&a.x+a.width+gap>b.x&&a.y<b.y+b.height+gap&&a.y+a.height+gap>b.y;}
   function barRotation(width,height,slotWidth){return width+4<=slotWidth?0:Math.PI/2;}

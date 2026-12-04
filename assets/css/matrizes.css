@@ -222,3 +222,11 @@ body.mz-expanded .mz-layout, body.side-nav-open .mz-layout { overflow:hidden; }
 .mz-lot-more{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 2px;color:var(--muted-foreground);font-size:11px}
 .mz-lot-more button{min-height:44px}.mz-lot-state{padding:35px 10px;text-align:center;font-size:13px;color:var(--muted-foreground)}
 @media(max-width:600px){.mz-lot-row{min-height:54px;padding:12px 2px}.mz-lot-meta,.mz-lot-detail,.mz-lot-track{display:none}.mz-lot-name strong{font-size:14px}.mz-lot-value{font-size:20px}}
+
+/* Rolagem nativa cinza: gráficos, tabelas e listas no padrão do PCP. */
+.matrizes-page, .matrizes-page * { scrollbar-color:#8f8a85 #efebe7; }
+[data-theme="dark"] .matrizes-page, [data-theme="dark"] .matrizes-page * { scrollbar-color:#8f8a85 var(--secondary); }
+.mz-chart-scrollbar { width:100%; height:16px; overflow-x:scroll; overflow-y:hidden; scrollbar-width:auto; margin:2px 0 4px; overscroll-behavior-x:contain; }
+.mz-chart-scrollbar[hidden], .mz-chart-card[data-view="lote"]>.mz-chart-scrollbar { display:none!important; }
+.mz-chart-scrollbar>div { height:1px; pointer-events:none; }
+.mz-chart-scrollbar:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }

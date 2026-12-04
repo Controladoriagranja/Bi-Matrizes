@@ -93,7 +93,7 @@
   function format(value,unit='%',digits=2) {
     if(value==null||!Number.isFinite(Number(value)))return '—';
     const precision=unit==='ovos'?0:digits;
-    return Number(value).toLocaleString('pt-BR',{minimumFractionDigits:precision,maximumFractionDigits:precision})+(unit==='%'?'%':unit?` ${unit}`:'');
+    return Number(value).toLocaleString('pt-BR',{minimumFractionDigits:(precision===3?2:precision),maximumFractionDigits:(precision===3?2:precision)})+(unit==='%'?'%':unit?` ${unit}`:'');
   }
   function dayLabel(value) {
     const d=D.date(value);
@@ -327,6 +327,7 @@
       const element=chart.getDom();
       if(!element.clientWidth||!element.clientHeight)return;
       chart.resize({width:element.clientWidth,height:element.clientHeight});
+      syncChartScrollbar(chart);
       const extent=chart.getModel().getComponent('xAxis')?.axis?.scale?.getExtent();
       const spec=chart.mzSpec,points=chart.mzPoints;
       const visibleStart=Math.max(0,Math.ceil(extent?.[0]??0)),visibleEnd=Math.min(points.length-1,Math.floor(extent?.[1]??points.length-1));
@@ -335,6 +336,41 @@
       chart.setOption({series:MatrizesChartStyle.series(selectionSpec,points,colors(),(plot?.width||element.clientWidth)+100,(plot?.height||element.clientHeight)+100,chart)});
       MatrizesChartLayout.flush(chart);
     });
+  }
+  // Barra nativa como nas tabelas do PCP, sincronizada com a janela do gráfico.
+  function syncChartScrollbar(chart) {
+    if(!chart||chart.isDisposed())return;
+    let control=chart.mzNativeScroll;
+    if(!control){
+      const bar=document.createElement('div'),track=document.createElement('div');
+      bar.className='mz-chart-scrollbar';bar.tabIndex=0;
+      bar.setAttribute('role','region');
+      track.setAttribute('aria-hidden','true');bar.append(track);
+      chart.getDom().insertAdjacentElement('afterend',bar);
+      control=chart.mzNativeScroll={bar,track,span:100,expected:0,frame:null};
+      bar.addEventListener('scroll',()=>{
+        if(Math.abs(bar.scrollLeft-control.expected)<1)return;
+        if(control.frame)cancelAnimationFrame(control.frame);
+        control.frame=requestAnimationFrame(()=>{
+          control.frame=null;
+          if(chart.isDisposed()||bar.hidden)return;
+          const maximum=bar.scrollWidth-bar.clientWidth;
+          if(maximum<=0)return;
+          const start=Math.max(0,Math.min(100-control.span,bar.scrollLeft/maximum*(100-control.span)));
+          control.expected=bar.scrollLeft;
+          chart.dispatchAction({type:'dataZoom',dataZoomIndex:0,start,end:start+control.span});
+        });
+      },{passive:true});
+    }
+    const {bar,track}=control,zoom=chart.getOption().dataZoom?.[0];
+    const start=Number(zoom?.start)||0,end=Number.isFinite(Number(zoom?.end))?Number(zoom.end):100;
+    control.span=Math.max(0.1,Math.min(100,end-start));
+    bar.hidden=!zoom||control.span>=99.99;
+    bar.setAttribute('aria-label',`Rolar períodos de ${chart.mzSpec?.title||'gráfico'}`);
+    if(bar.hidden)return;
+    track.style.width=`${10000/control.span}%`;
+    control.expected=Math.max(0,bar.scrollWidth-bar.clientWidth)*start/(100-control.span);
+    bar.scrollLeft=control.expected;
   }
   function renderChart(spec,data) {
     if(!window.echarts)throw new Error('Não foi possível carregar a biblioteca de gráficos.');
@@ -346,7 +382,7 @@
       if(periodControls.has(spec.id))periodControls.get(spec.id).bind(chart);
       else chart.on('click',event=>{if(event.componentType==='series'&&Number.isInteger(event.dataIndex))selectChartPoint(chart.mzPoints?.[event.dataIndex]);});
       chart.getZr().on('click',event=>{if(!event.target)clearChartSelection();});
-      chart.on('datazoom',()=>scheduleChartPresentation(chart));
+      chart.on('datazoom',()=>{syncChartScrollbar(chart);scheduleChartPresentation(chart);});
       let previousSize='';
       chart.mzResizeObserver=new ResizeObserver(entries=>{
         const {width,height}=entries[0].contentRect,size=`${width}:${height}`;
@@ -363,13 +399,14 @@
       animationDuration:250,color:c.series,textStyle:{fontFamily:'Geist Variable, Geist, sans-serif',color:c.text},
       tooltip:{trigger:'axis',backgroundColor:c.bg,borderColor:c.grid,textStyle:{color:c.fg,fontSize:13},formatter:params=>{const items=Array.isArray(params)?params:[params];const point=data[items[0]?.dataIndex];return `${escape(point?.label||'')}<br>${items.map(item=>{const series=spec.series[item.seriesIndex];const value=point?.[series.key];return `${item.marker}${escape(series.name)} (${escape(series.unit||unit)}): ${value==null?'Sem medição':MatrizesChartLayout.formatValue(value,series.unit||unit,series.digits??spec.digits??2)}`;}).join('<br>')}`;}},
       legend:{bottom:0,type:'scroll',formatter:name=>{const series=spec.series.find(item=>item.name===name);return pageId==='recria'?`${name} (${series?.unit||unit})`:name;},textStyle:{color:c.text,fontSize:11},itemWidth:13,itemHeight:7},
-      grid:{top:65,left:12,right:hasSecond?12:18,bottom:data.length>24?66:38,containLabel:true},
+      grid:{top:65,left:12,right:hasSecond?12:18,bottom:38,containLabel:true},
       xAxis:{type:'category',triggerEvent:periodControls.has(spec.id),data:data.map(p=>p.label),axisLine:{lineStyle:{color:c.grid}},axisTick:{show:false},axisLabel:{fontSize:11,lineHeight:15,color:c.text,hideOverlap:!spec.lifeWeeks,interval:spec.lifeWeeks?0:'auto'}},
       yAxis:hasSecond?[axis,{...axis,position:'right',splitLine:{show:false},axisLabel:{...axis.axisLabel,formatter:v=>MatrizesChartLayout.formatValue(v,spec.series.find(s=>s.axis===1).unit||'%',spec.series.find(s=>s.axis===1).digits??2)}}]:axis,
-      dataZoom:data.length>24?[{type:'inside',start:0,end:100},{type:'slider',height:13,bottom:22,borderColor:c.grid,textStyle:{color:c.text,fontSize:10}}]:[],
+      dataZoom:data.length>24?[{type:'inside',start:0,end:Math.min(100,2300/(data.length-1)),zoomOnMouseWheel:'ctrl',moveOnMouseWheel:false,preventDefaultMouseMove:false}]:[],
       graphic:hasData?[]:[{type:'text',left:'center',top:'middle',style:{text:state.loaded?'Sem dados para os filtros selecionados':'Aguardando dados da API',font:'14px "Geist Variable", sans-serif',fill:c.text}}],
       series
     },true);
+    syncChartScrollbar(chart);
     MatrizesChartLayout.flush(chart);
     scheduleChartPresentation(chart);
     $(`chart-${spec.id}`).setAttribute('aria-label',`${spec.title}. ${data.length} períodos. ${hasData?'Consulte os valores no botão Dados.':'Sem dados disponíveis.'}`);
