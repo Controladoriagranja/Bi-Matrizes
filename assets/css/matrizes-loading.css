@@ -1,0 +1,39 @@
+/* Mesmo aviso, spinner e variáveis de tema usados pelo BI Zootécnico. */
+.mz-loading-group { display:flex; align-items:center; gap:14px; min-width:0; }
+.api-filter-progress {
+  display:flex; align-items:center; gap:10px; padding:8px 12px;
+  border:1px solid var(--border); border-radius:10px;
+  background:var(--card); color:var(--primary);
+  font-size:var(--api-activity-font-size,12px); font-weight:650;
+  line-height:1.2; white-space:nowrap; pointer-events:none;
+}
+.api-filter-progress.api-filter-progress-header {
+  position:static; min-height:32px; flex-shrink:0; box-shadow:0 3px 12px #00000012;
+}
+.api-filter-progress.api-filter-progress-header.hidden { display:flex!important; visibility:hidden; }
+.api-filter-progress::before {
+  content:""; width:15px; height:15px; flex-shrink:0;
+  border:2px solid var(--border); border-top-color:var(--primary);
+  border-radius:50%; animation:api-filter-spin .8s linear infinite;
+}
+@keyframes api-filter-spin { to { transform:rotate(360deg); } }
+@media (max-width:1100px) {
+  .matrizes-page.has-side-nav .mz-topbar { flex-wrap:wrap; }
+  .mz-top-actions { flex-wrap:wrap; }
+  body[data-page="custo-pintinho"] .page-header { flex-wrap:wrap; }
+  body[data-page="custo-pintinho"] .header-toolbar { flex-wrap:wrap; }
+}
+@media (max-width:767px) {
+  .api-filter-progress.api-filter-progress-header { gap:7px; padding:6px 9px; min-height:30px; }
+}
+@media (max-width:600px) {
+  .matrizes-page .mz-top-actions { flex:1 1 100%; width:100%; justify-content:flex-end; gap:8px; }
+  .mz-top-actions .mz-loading-group,
+  body[data-page="custo-pintinho"] .mz-loading-group {
+    flex:1 1 100%; width:100%; gap:8px; justify-content:space-between;
+  }
+  .mz-loading-group .mz-update { white-space:normal; }
+  .mz-loading-group .mz-update strong { overflow-wrap:anywhere; }
+  body[data-page="custo-pintinho"] .header-toolbar { width:100%; justify-content:flex-end; }
+}
+@media (prefers-reduced-motion:reduce) { .api-filter-progress::before { animation:none; } }

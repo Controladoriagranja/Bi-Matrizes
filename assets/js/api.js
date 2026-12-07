@@ -14,6 +14,12 @@ function getPortalToken() {
 }
 
 async function apiGet(endpoint, params = {}, options = {}) {
+    const finish = ApiActivity.begin();
+    try { return await requestApi(endpoint, params, options); }
+    finally { finish(); }
+}
+
+async function requestApi(endpoint, params = {}, options = {}) {
     if (!endpoint) {
         throw new Error("Endpoint da API não informado.");
     }

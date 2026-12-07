@@ -43,6 +43,8 @@ Thumbs.db
 /outputs/paradas-producao-teste-20261202/
 /outputs/diario-estoque-robos-20261203/
 /outputs/estoque-online-corrigido-20261204/
+/outputs/consumo-medio-correcao-20261204/
+/outputs/robos-fabrica-racao-anderson-20261204/
 /robos/fabrica_racao/estado/
 
 # Robos locais: manter fora do repositorio do BI

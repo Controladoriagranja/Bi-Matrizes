@@ -10,6 +10,7 @@
   const eggOrigin=pageId==='incubatorio'?window.MatrizesEggOrigin:null;
   const eggSort={key:'date',direction:'asc'};
   if(eggOrigin)filterLabels.origin='Origem dos ovos';
+ const loading=ApiActivity;
   const state={rows:[],extra:[],inc:[],metas:[],metasError:'',charts:new Map(),filters:{},sex:'femeas',start:'',end:'',endMode:'auto',latestLoad:'',loaded:false,complete:false,controller:null,hasSavedFilters:false,weekLimit:8,chartSelection:null};
   const allRows=()=>[...state.rows,...state.extra,...state.inc];
   const defaultPeriod=D.defaultPeriod();
@@ -460,7 +461,8 @@
     $('eggSummary').textContent=`${records.length.toLocaleString('pt-BR')} registros · Média dos percentuais: ${format(eggOrigin.average(records,D).eggUse,'%',2)}`;
     $('eggRecords').innerHTML=`<table class="mz-data-table mz-egg-records"><caption class="hidden">Aproveitamento de ovos por registro</caption><thead><tr>${columns.map(([key,name])=>`<th scope="col" aria-sort="${eggSort.key===key?(eggSort.direction==='asc'?'ascending':'descending'):'none'}"><button type="button" class="mz-table-sort" data-egg-sort="${key}" aria-label="${name}: ordenar em ordem ${eggSort.key===key&&eggSort.direction==='asc'?'decrescente':'crescente'}" title="Ordenar por ${name}"><span>${name}</span><span class="mz-sort-indicator" aria-hidden="true">${eggSort.key===key?(eggSort.direction==='asc'?'▲':'▼'):'↕'}</span></button></th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(row=>`<tr><th scope="row">${dayLabel(row.date)}</th><td>${escape(groupLabel(row.week,'week'))}</td><td>${escape(row.origin||'—')}</td><td>${escape(row.farm)}</td><td>${escape(row.lot)}</td><td>${escape(row.lineage)}</td><td>${format(row.age,'',0)}</td><td>${format(D.n(row.raw.total),'',0)}</td><td>${format(D.n(row.raw.ovos_incubaveis),'',0)}</td><td>${format(D.n(row.raw.ovos_incubaveis_pct),'%',2)}</td></tr>`).join(''):`<tr><td colspan="10">Sem dados para os filtros selecionados</td></tr>`}</tbody></table>`;
   }
-  function render() {
+  function render() {return loading.run(renderContent);}
+ function renderContent() {
     const rows=filtered(state.rows);
     
     renderFilterControls();renderKpis(rows);renderCharts();if(eggOrigin)renderEggRecords();
@@ -521,7 +523,8 @@
     }
     return rows;
   }
-  async function load() {
+  function load() {return loading.run(loadContent);}
+ async function loadContent() {
     state.controller?.abort();const controller=new AbortController();state.controller=controller;
     const timeout=setTimeout(()=>controller.abort('timeout'),120000);
     $('refresh').disabled=true;$('error').classList.add('hidden');state.loaded=false;state.complete=false;state.rows=[];state.extra=[];state.inc=[];state.metas=[];state.metasError='';state.latestLoad='';syncDefaultPeriod();

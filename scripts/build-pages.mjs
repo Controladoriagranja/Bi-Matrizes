@@ -20,13 +20,15 @@ for(const [id,page] of Object.entries(context.MatrizesPages)) {
   <link rel="stylesheet" href="assets/css/mobile-filters.css?v=20261028-painel-movel">
   <link rel="stylesheet" href="assets/css/indicator-formulas.css?v=20261106-fx">
   <link rel="stylesheet" href="assets/css/dashboard-heading.css?v=20261127-compact">
+<link rel="stylesheet" href="assets/css/matrizes-loading.css?v=20261207-header">
 </head>
 <body class="matrizes-page" data-page="${id}">
   <div id="matrizesApp"></div>
   <noscript>Ative o JavaScript para consultar os indicadores de Matrizes.</noscript>
   <script src="assets/vendor/echarts/echarts.min.js"></script>
   <script src="assets/js/config.js?v=20261008-filtros-abertos"></script>
-  <script src="assets/js/api.js?v=20261008-filtros-abertos"></script>
+  <script src="assets/js/matrizes-loading.js?v=20261207-header"></script>
+  <script src="assets/js/api.js?v=20261207-header"></script>
   <script src="assets/js/theme.js?v=20261008-filtros-abertos"></script>
   <script src="assets/js/matrizes-settings.js?v=20261008-filtros-abertos"></script>
   <script src="assets/js/matrizes-data.js?v=20261106-fazenda-codigo"></script>
@@ -42,7 +44,7 @@ for(const [id,page] of Object.entries(context.MatrizesPages)) {
   <script src="assets/js/matrizes-lot-list.js?v=20261106-duas-casas"></script>
   <script src="assets/js/matrizes-period-drill.js?v=20261023-busca-lotes"></script>
 ${id==='incubatorio'?'  <script src="assets/js/matrizes-egg-origin.js?v=20261023-ordenacao-br"></script>\n':''}  <script src="assets/js/mobile-filters.js?v=20261028-painel-movel"></script>
-  <script src="assets/js/matrizes-app.js?v=20261127-cabecalho-compacto"></script>
+  <script src="assets/js/matrizes-app.js?v=20261207-header"></script>
 </body>
 </html>
 `,'utf8');
