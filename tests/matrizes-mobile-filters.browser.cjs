@@ -5,7 +5,7 @@ for(let week=0;week<10;week++)for(let lot=0;lot<30;lot++)for(let day=0;day<2;day
  const date=new Date(Date.UTC(2026,6,27+week*7+day*3)).toISOString().slice(0,10),weight=day?900:100;
  const rate=lot===0&&week<2?90:(day?70:50)+lot,eggs=weight*rate/100;
  const common={id:fixtures.granja.length+1,data:date,lote:'L'+String(lot+1).padStart(2,'0'),granja:'1972 - FAZENDA SÃO JOSÉ',granja_codigo:'1972',linhagem:lot%2?'ROSS':'COBB',galpao:'01',idade:30,empresa_codigo:'2',unidade_codigo:'12',carregado_em:'2026-10-23T10:00:00'};
- fixtures.granja.push({...common,saldo_femeas:weight,ovos_produzidos:eggs,incubaveis_granja:eggs*(80+lot/2)/100,prod_std_pct:70,aprov_std_pct:90,cama:eggs*.02});
+ fixtures.granja.push({...common,saldo_femeas:weight,prod_real_pct:100*eggs/weight,ovos_produzidos:eggs,incubaveis_granja:eggs*(80+lot/2)/100,prod_std_pct:70,aprov_std_pct:90,cama:eggs*.02});
  fixtures.eclosao.push({...common,eclosao:date,quantid:weight,nascidos:eggs,eclosao_std:70,descarte:10,origem:'Próprio'});
  fixtures.inc.push({...common,recebimento:date,origem:'Próprio',total:weight,ovos_incubaveis:weight*.9,ovos_incubaveis_pct:(day?60:20)+lot});
  fixtures.acerto_produtor_recria.push({...common,ini_semana:date,cab_lote:common.lote,cab_granja:'FAZENDA SÃO JOSÉ',cab_femeas:1000,saldo_femea:990,viab_fem:99,std_viab_fem:98,ida_sem:week+1,situacao:'Aberto'});
@@ -13,7 +13,7 @@ for(let week=0;week<10;week++)for(let lot=0;lot<30;lot++)for(let day=0;day<2;day
 }
 // Mesmo lote em outra fazenda permanece separado.
 for(const [table,field] of [['granja','data'],['eclosao','eclosao'],['inc','recebimento'],['acerto_produtor_recria','ini_semana'],['embrio','data']]){
- const row={...fixtures[table].at(-1),id:9999,lote:'L01',cab_lote:'L01',granja:'3094 - GRANJA ÁGUA LIMPA',cab_granja:'GRANJA ÁGUA LIMPA',granja_codigo:'3094',origem:'Terceiro',prod_std_pct:80,eclosao_std:80,saldo_femeas:1000,ovos_produzidos:900,incubaveis_granja:850,quantid:1000,nascidos:900,ovos_incubaveis_pct:85};
+ const row={...fixtures[table].at(-1),id:9999,lote:'L01',cab_lote:'L01',granja:'3094 - GRANJA ÁGUA LIMPA',cab_granja:'GRANJA ÁGUA LIMPA',granja_codigo:'3094',origem:'Terceiro',prod_std_pct:80,eclosao_std:80,saldo_femeas:1000,prod_real_pct:90,ovos_produzidos:900,incubaveis_granja:850,quantid:1000,nascidos:900,ovos_incubaveis_pct:85};
  fixtures[table].push(row);
 }
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};

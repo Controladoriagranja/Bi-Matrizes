@@ -27,13 +27,13 @@ test('datas reais e semanas ISO não misturam anos',()=>{
   assert.equal(D.iso(D.date('01/08/26')),'2026-08-01');assert.equal(D.date('31/02/2026'),null);
   assert.equal(D.week(D.date('2021-01-01')),'2020-S53');assert.equal(D.week(D.date('2026-08-01')),'2026-S31');
 });
-test('produção consolidada usa aves-dia e perda usa ovos, com denominadores próprios',()=>{
-  const rows=[{raw:{saldo_femeas:100,ovos_produzidos:60,prod_std_pct:50,incubaveis_granja:54,cama:6}},
-    {raw:{saldo_femeas:900,ovos_produzidos:720,prod_std_pct:70,incubaveis_granja:700,cama:20}}];
+test('produção pondera percentuais do relatório por fêmeas; perdas continuam por ovos',()=>{
+  const rows=[{raw:{saldo_femeas:100,ovos_produzidos:60,prod_real_pct:60,prod_std_pct:50,incubaveis_granja:54,cama:6}},
+    {raw:{saldo_femeas:900,ovos_produzidos:720,prod_real_pct:80,prod_std_pct:70,incubaveis_granja:700,cama:20}}];
   const result=D.production(rows);near(result.production,78);near(result.productionStd,68);near(result.use,100*754/780);
   near(result.bed,100*26/780);near(result.loss,100*26/780);
   assert.equal(D.production([{raw:{saldo_femeas:0,ovos_produzidos:0}}]).production,null);
-  assert.equal(D.production([{raw:{saldo_femeas:100,ovos_produzidos:0}}]).production,0);
+  assert.equal(D.production([{raw:{saldo_femeas:100,ovos_produzidos:0,prod_real_pct:0}}]).production,0);
 });
 test('eclosão pondera ovos; descarte pondera nascidos, e zero é resultado válido',()=>{
   const rows=[{age:35,raw:{quantid:'1.000',nascidos:'900',descarte:'9',eclosao_std:'85,00'}},{age:51,raw:{quantid:'9.000',nascidos:'6.300',descarte:'0',eclosao_std:'80,00'}}];

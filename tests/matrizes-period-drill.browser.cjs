@@ -5,7 +5,7 @@ for(let i=0;i<95;i++)for(let lot=0;lot<2;lot++){
  const date=new Date(Date.UTC(2026,6,i+1)).toISOString().slice(0,10),id=i*2+lot+1;
  const common={id,data:date,lote:lot?'B':'A',granja:'FAZENDA TESTE',galpao:'01',linhagem:lot?'HUBBARD':'COBB',idade:lot?52:30,empresa_codigo:'2',unidade_codigo:'1',carregado_em:'2026-10-03T10:00:00'};
  const weight=lot?900:100,eggs=weight*(0.5+(i%7)/20);
- fixtures.granja.push({...common,saldo_femeas:weight,ovos_produzidos:eggs,prod_std_pct:70+lot,incubaveis_granja:eggs*.97,aprov_std_pct:98,cama:eggs*.02,cama_std_pct:80,trincado:1,vazado:2,sujo:1,duas_gemas:1,deformado:1,pequeno:1});
+ fixtures.granja.push({...common,saldo_femeas:weight,prod_real_pct:100*eggs/weight,ovos_produzidos:eggs,prod_std_pct:70+lot,incubaveis_granja:eggs*.97,aprov_std_pct:98,cama:eggs*.02,cama_std_pct:80,trincado:1,vazado:2,sujo:1,duas_gemas:1,deformado:1,pequeno:1});
  fixtures.acerto_produtor_producao.push({...common,ini_semana:date,cab_lote:common.lote,cab_granja:common.granja,saldo_femea:weight,producao:70,producao_std:68,tipo_movto:'Diário'});
  fixtures.eclosao.push({...common,eclosao:date,quantid:weight,nascidos:weight*.8,descarte:weight*.01,eclosao_std:85});
  fixtures.incubacao.push({...common,data_incubacao:date,quantidade:weight,dias_estoque:lot?'04-':'02-'});

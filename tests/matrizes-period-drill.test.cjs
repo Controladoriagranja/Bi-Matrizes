@@ -22,11 +22,11 @@ test('Filtro que remove a semana em drill volta ao semanal',()=>{
  P.visibleRows(rows(['2026-10-05']),state,8,D);
  assert.deepEqual(state,{mode:'semana',drilledWeek:null});
 });
-test('Dia reutiliza razões de somas e STD ponderado, sem média de percentuais',()=>{
+test('Dia e Semana ponderam percentuais reais e STD pelos saldos',()=>{
  const values=D.prepare('granja',[
-  {data:'2026-10-05',lote:'A',saldo_femeas:100,ovos_produzidos:20,prod_std_pct:70},
-  {data:'2026-10-05',lote:'B',saldo_femeas:900,ovos_produzidos:720,prod_std_pct:80},
-  {data:'2026-10-06',lote:'A',saldo_femeas:100,ovos_produzidos:50,prod_std_pct:60}
+  {data:'2026-10-05',lote:'A',saldo_femeas:100,ovos_produzidos:20,prod_real_pct:20,prod_std_pct:70},
+  {data:'2026-10-05',lote:'B',saldo_femeas:900,ovos_produzidos:720,prod_real_pct:80,prod_std_pct:80},
+  {data:'2026-10-06',lote:'A',saldo_femeas:100,ovos_produzidos:50,prod_real_pct:50,prod_std_pct:60}
  ]);
  const groups=D.chartGroups(P.visibleRows(values,{mode:'dia',drilledWeek:null},8,D),'date',null);
  const day=D.production(groups[0][1]);assert.equal(day.production,74);assert.equal(day.productionStd,79);assert.equal(day.diff,-5);

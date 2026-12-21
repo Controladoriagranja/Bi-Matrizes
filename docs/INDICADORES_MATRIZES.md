@@ -13,7 +13,7 @@ O usuário informou em 05/10/2026 que vai conferir as regras de cálculo. A impl
 | Viabilidade | acerto_produtor_recria | Média de `viab_fem` / `viab_mac` ponderada pelas aves alojadas `cab_femeas` / `cab_macho`; STD pelo mesmo peso |
 | Peso, uniformidade, CV | acerto_produtor_recria | Média das medições ponderada pelo saldo de aves do sexo escolhido; peso em gramas, uniformidade/CV em % |
 | GAD | acerto_produtor_recria | Gramas de ração por ave por dia: consu_ali_gr_femeas / consu_ali_gr_machos; STD: consu_ali_std_femeas / consu_ali_std_machos. Ponderação pelo saldo de aves do sexo selecionado. Não é ganho de peso |
-| Produção semanal e diária | granja | `100 × soma(ovos_produzidos) / soma(saldo_femeas)`. Em registros diários, a soma dos saldos representa aves-dia. STD `prod_std_pct` ponderado pelos mesmos saldos |
+| Produção semanal e diária | granja | `soma(prod_real_pct × saldo_femeas) / soma(saldo_femeas válido)`. STD: `soma(prod_std_pct × saldo_femeas) / soma(saldo_femeas válido)`. Mesma ponderação nos cards e gráficos |
 | Curva por lote | acerto_produtor_producao | `producao` e `producao_std` ponderados por `saldo_femea`, agrupados por idade. O percentual do relatório já considera o intervalo do movimento. Para um mesmo lote/galpão, preferir registros diários quando presentes, evitando misturar diário e semanal |
 | Aproveitamento na granja | granja | `100 × soma(incubaveis_granja) / soma(ovos_produzidos)`; perdas = 100 − aproveitamento |
 | STD aproveitamento | granja | `aprov_std_pct` ponderado pelos ovos produzidos; conferir se esse STD se refere ao aproveitamento na granja ou no incubatório |
@@ -79,7 +79,7 @@ Os quatro gráficos de Recria têm domínio explícito de semanas de vida 1 a 22
 
 Os quatro cards de Recria consolidam todas as linhas que atendem aos filtros. Viabilidade é ponderada pelas aves alojadas; Uniformidade, Peso Médio e GAD pelo saldo de aves, usando apenas medições válidas para cada indicador. Não usam apenas a última semana de vida.
 
-Atualização: todos os cards usam média aritmética simples dos valores válidos por registro filtrado (soma ÷ contagem). Esta regra substitui a ponderação dos cards descrita acima; os gráficos continuam com suas regras próprias. O botão ƒx em cada card exibe campo/fórmula por registro, fonte, quantidade de valores válidos e cálculo do contexto atual. Implementação isolada em simpleIndicators e matrizes-formulas.js, sem dependência das contas do Zootécnico.
+Atualização: os cards usam média aritmética simples dos valores válidos por registro filtrado (soma ÷ contagem), exceto Produção de Ovos e STD, que usam média ponderada pelo saldo de fêmeas conforme a atualização de 18/12/2026. Esta regra substitui a ponderação dos cards descrita acima; os gráficos continuam com suas regras próprias. O botão ƒx em cada card exibe campo/fórmula por registro, fonte, quantidade de valores válidos e cálculo do contexto atual. Implementação isolada em simpleIndicators e matrizes-formulas.js, sem dependência das contas do Zootécnico.
 
 A apresentação é centralizada em matrizes-chart-style.js: rótulos acima de colunas simples, internos nos segmentos empilhados, rótulos em linhas puras, sem rótulos nas linhas de gráficos mistos. Linhas mistas usam espessura 3,5 e paleta de contraste por tema. A seleção de rótulos relevantes é controlada por matrizes-chart-labels.js; valores completos permanecem na consulta Dados e nos tooltips.
 
@@ -128,3 +128,8 @@ A tela de Produção carrega `matrizes.metas` pelo Worker em `/api/portal/matriz
 Somente a série Meta / STD do gráfico Ovos de cama consulta `indicador_codigo = ovos_cama`, associando o mês/ano da primeira data real disponível da semana no histórico completo a `referencia_mes` e lendo `valor_meta`. Essa referência também resolve semanas que atravessam meses e permanece estável ao filtrar fazenda, lote, linhagem ou parte das datas. Não se interpreta o mês pela label da semana e não se pondera a meta por quantidades.
 
 Mês sem meta ativa, valor inválido ou cadastros conflitantes gera `null`, sem zero, repetição do último valor ou fallback fixo. Falha ao consultar metas mantém as séries reais e informa a indisponibilidade. A série real de ovos de cama e os demais indicadores permanecem inalterados. Os testes usam valores sintéticos distintos entre outubro e novembro, além de dezembro sem cadastro, para verificar a ausência de hardcode.
+
+
+## Produção e STD — atualização de 18/12/2026
+
+Produção de Ovos e STD são exceções à regra de média simples dos cards: em cards, gráficos, Dados e Lote, usar `SUM(percentual × saldo de fêmeas) / SUM(saldo de fêmeas válido)`, equivalente a SOMARPRODUTO / SOMA. Na fonte granja, usar prod_real_pct e prod_std_pct com saldo_femeas. Nas curvas, producao e producao_std com saldo_femea. Sem saldo positivo ou percentual válido, retornar ausência; zero percentual com saldo positivo é válido. Arredondar somente na apresentação. A regra de ovos/saldo citada acima foi substituída para Produção. Os demais indicadores mantêm suas regras.

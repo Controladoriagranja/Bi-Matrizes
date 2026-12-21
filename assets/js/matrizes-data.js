@@ -162,7 +162,7 @@
   function production(rows) {
     const eggs = r => r.raw.ovos_produzidos, birds = r => r.raw.saldo_femeas;
     const result = {
-      production: rate(rows, eggs, birds), productionStd: weighted(rows,r=>r.raw.prod_std_pct,birds),
+      production: weighted(rows,r=>r.raw.prod_real_pct,birds), productionStd: weighted(rows,r=>r.raw.prod_std_pct,birds),
       use: rate(rows,r=>r.raw.incubaveis_granja,eggs), useStd: weighted(rows,r=>r.raw.aprov_std_pct,eggs),
       bed: rate(rows,r=>r.raw.cama,eggs), bedStd: weighted(rows,r=>r.raw.cama_std_pct,eggs)
     };
@@ -222,7 +222,13 @@
     }
     const calculate={production,hatch,incubation,embryo,curve}[kind];
     const values=rows.map(row=>calculate([row]));
-    return Object.fromEntries([...new Set(values.flatMap(value=>Object.keys(value)))].map(key=>[key,mean(values.map(value=>value[key]))]));
+    const result=Object.fromEntries([...new Set(values.flatMap(value=>Object.keys(value)))].map(key=>[key,mean(values.map(value=>value[key]))]));
+    if(kind==='production'||kind==='curve'){
+      const consolidated=calculate(rows);
+      result.production=consolidated.production;result.productionStd=consolidated.productionStd;
+      if(kind==='production')result.diff=consolidated.diff;
+    }
+    return result;
   }
   function preferDaily(rows) {
     const dailyLots = new Set(rows.filter(r=>/di.rio/i.test(text(r.raw.tipo_movto))).map(r=>JSON.stringify([r.company,r.unit,r.lot,r.house])));

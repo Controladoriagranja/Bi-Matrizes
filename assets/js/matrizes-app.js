@@ -313,7 +313,8 @@
   }
   function renderKpis(rows) {
     const data=D.simpleIndicators(rows,page.calc,state.sex),context='Média simples do período selecionado';
-    $('kpis').innerHTML=page.kpis.map(([key,label,unit])=>`<article class="mz-kpi"><span data-formula-mount="${page.calc}.${key}"></span><span>${label}</span><strong>${format(data[key],unit,unit==='g'?0:2)}</strong><small>${data[key]==null?`Sem medição disponível · ${context}`:context}</small></article>`).join('');
+    const kpiContext=key=>['production','curve'].includes(page.calc)&&['production','productionStd'].includes(key)?'Média ponderada pelo saldo de fêmeas no período selecionado':context;
+    $('kpis').innerHTML=page.kpis.map(([key,label,unit])=>`<article class="mz-kpi"><span data-formula-mount="${page.calc}.${key}"></span><span>${label}</span><strong>${format(data[key],unit,unit==='g'?0:2)}</strong><small>${data[key]==null?`Sem medição disponível · ${kpiContext(key)}`:kpiContext(key)}</small></article>`).join('');
   }
   function colors() {
     const css=getComputedStyle(document.documentElement);

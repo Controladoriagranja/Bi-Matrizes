@@ -4,8 +4,8 @@ const normalize=raw=>D.normalize('granja',{data:'2026-10-05',empresa_codigo:'2',
 test('busca ignora caixa e acento e aceita trecho em qualquer posicao',()=>{
  assert.ok(S.normalize('FAZENDA SÃO JOSÉ').includes(S.normalize('sAo JoSe')));assert.equal(S.normalize(null),'');
 });
-test('lote usa razao e ponderacao existentes, sem media simples de percentuais',()=>{
- const rows=[normalize({saldo_femeas:100,ovos_produzidos:20,prod_std_pct:70}),normalize({data:'2026-10-06',saldo_femeas:900,ovos_produzidos:720,prod_std_pct:80})];
+test('lote pondera produção e STD pelos saldos de fêmeas',()=>{
+ const rows=[normalize({saldo_femeas:100,ovos_produzidos:20,prod_real_pct:20,prod_std_pct:70}),normalize({data:'2026-10-06',saldo_femeas:900,ovos_produzidos:720,prod_real_pct:80,prod_std_pct:80})];
  const [lot]=L.aggregate(rows,{metric:'production',target:'productionStd',eggs:'ovos_produzidos'},D,D.production);
  assert.equal(lot.value,74);assert.equal(lot.target,79);assert.equal(lot.difference,-5);assert.equal(lot.good,false);assert.equal(lot.eggs,740);
 });
