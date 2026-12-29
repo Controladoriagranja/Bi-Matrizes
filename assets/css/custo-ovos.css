@@ -60,3 +60,16 @@ body[data-page="custo-ovos"]{height:auto;overflow:auto}
 #detail .cost-scroll::-webkit-scrollbar{height:12px}
 #detail .cost-scroll::-webkit-scrollbar-thumb{background:#999;border-radius:8px;border:2px solid var(--secondary)}
 @media(max-height:720px){.cost-overview .cost-table th,.cost-overview .cost-table td{height:23px;padding:3px 16px;font-size:12px}}
+
+.formula-open{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;font-size:11px;font-weight:600;background:var(--card);color:var(--foreground);border:1px solid var(--border);padding:11px 14px;margin-top:8px}
+.formula-dialog{width:min(1100px,95vw);max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:14px;padding:0;background:var(--card);color:var(--foreground)}
+.formula-dialog::backdrop{background:rgba(0,0,0,.48)}
+.formula-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 14px;padding:14px 0 0;border-bottom:1px solid var(--border)}
+.formula-header h2{font-size:14px;color:var(--primary);font-weight:700;margin:0 0 14px}
+.formula-header .button{height:36px;min-height:36px;margin-bottom:0;font-size:12px;padding:8px 13px;background:var(--card);border:1px solid var(--border)}
+.formula-body{padding:20px 14px 22px}.formula-body p{font-size:12px;color:var(--muted-foreground);line-height:1.7;margin:12px 0 0}
+.equation{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:21px;margin:14px 0 28px;text-align:center}
+.fraction{display:inline-flex;flex-direction:column;text-align:center;max-width:100%;line-height:1.45}
+.fraction strong{padding:6px 12px;overflow-wrap:anywhere}.fraction strong:first-child{border-bottom:2px solid var(--primary)}
+.secondary-equation{font-size:17px;margin-top:0;margin-bottom:28px}
+@media(max-width:600px){.equation{font-size:16px;gap:8px}.secondary-equation{font-size:14px}.formula-body{padding:15px 12px}.formula-header h2{font-size:12px}}
